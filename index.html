@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinul ❤️ Anna</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body{
+  background:#0b0f1a;
+  color:#e5e7eb;
+  overflow-x:hidden;
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+}
+
+.hero h2{
+  font-size:42px;
+}
+
+.hero span{
+  color:#a78bfa;
+}
+
+/* AVATAR */
+.avatar{
+  display:flex;
+  gap:15px;
+  margin-top:20px;
+}
+
+.avatar img{
+  width:80px;
+  height:80px;
+  border-radius:50%;
+  object-fit:cover;
+  border:2px solid #a78bfa;
+  animation:float 3s ease-in-out infinite;
+}
+
+.avatar img:nth-child(2){
+  animation-delay:1.5s;
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+
+.hero p{
+  margin-top:15px;
+  opacity:0.6;
+  max-width:500px;
+}
+
+/* SECTION */
+section{
+  padding:60px 15px;
+  max-width:1100px;
+  margin:auto;
+}
+
+.title{
+  color:#a78bfa;
+  margin-bottom:15px;
+  font-size:18px;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  padding:15px;
+  border-radius:15px;
+  margin-bottom:15px;
+}
+
+/* GRID RESPONSIVE FIX */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+/* TABLET */
+@media(max-width:900px){
+  .grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+/* HP kecil */
+@media(max-width:500px){
+  .grid{
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+  }
+}
+
+/* FOTO PORTRAIT 9:16 */
+.card img{
+  width:100%;
+  aspect-ratio:9/16;
+  object-fit:cover;
+  border-radius:12px;
+}
+
+/* INPUT */
+input,textarea{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:10px;
+  border:none;
+  background:#0f1629;
+  color:white;
+}
+
+/* BUTTON */
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#a78bfa;
+  color:white;
+  cursor:pointer;
+}
+
+/* DELETE */
+.del{
+  margin-top:8px;
+  background:#ff4d4d;
+}
+
+/* MONEY */
+.money{
+  font-size:22px;
+  color:#a78bfa;
+}
+.small{
+  opacity:0.6;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h2>Dinul <span>❤️ Anna</span></h2>
+
+  <div class="avatar">
+    <img src="https://i.imgur.com/8Km9tLL.jpg">
+    <img src="https://i.imgur.com/3ZQ3ZQm.jpg">
+  </div>
+
+  <p>Semua kenangan, perjalanan, dan cerita kita tersimpan di sini.</p>
+</div>
+
+<!-- MEMORY -->
+<section>
+  <div class="title">Memory</div>
+
+  <div class="card">
+    <input id="t" placeholder="Judul">
+    <textarea id="d" placeholder="Cerita"></textarea>
+    <input type="file" id="img">
+    <button onclick="add()">Tambah</button>
+  </div>
+
+  <div class="grid" id="list"></div>
+</section>
+
+<!-- LOVE -->
+<section>
+  <div class="title">Hari Jadian</div>
+
+  <div class="card">
+    <input type="date" id="date">
+    <button onclick="saveDate()">Simpan</button>
+    <h2 id="out" class="money"></h2>
+  </div>
+</section>
+
+<!-- MONEY -->
+<section>
+  <div class="title">Tabungan</div>
+
+  <div class="card">
+    <input type="number" id="uang" placeholder="Tambah uang">
+    <button onclick="addMoney()">Tambah</button>
+    <div id="total" class="money"></div>
+  </div>
+</section>
+
+<!-- LETTER -->
+<section>
+  <div class="title">Surat</div>
+
+  <div class="card">
+    <textarea id="txt"></textarea>
+    <button onclick="saveText()">Simpan</button>
+    <p id="show" class="small"></p>
+  </div>
+</section>
+
+<script>
+let mem = JSON.parse(localStorage.getItem("m")) || [];
+
+/* MEMORY */
+function add(){
+  let r = new FileReader();
+  r.onload = ()=>{
+    mem.push({t:t.value,d:d.value,img:r.result});
+    localStorage.setItem("m",JSON.stringify(mem));
+    show();
+  }
+  if(img.files[0]) r.readAsDataURL(img.files[0]);
+}
+
+function show(){
+  list.innerHTML="";
+  mem.forEach((m,i)=>{
+    list.innerHTML+=`
+    <div class="card">
+      <img src="${m.img}">
+      <h3>${m.t}</h3>
+      <p class="small">${m.d}</p>
+      <button class="del" onclick="hapus(${i})">Hapus</button>
+    </div>`;
+  });
+}
+show();
+
+function hapus(i){
+  mem.splice(i,1);
+  localStorage.setItem("m",JSON.stringify(mem));
+  show();
+}
+
+/* LOVE */
+function saveDate(){
+  localStorage.setItem("date",date.value);
+}
+
+setInterval(()=>{
+  let d = localStorage.getItem("date");
+  if(!d) return;
+  let diff = Math.floor((new Date()-new Date(d))/(1000*60*60*24));
+  out.innerText = diff + " hari bersama ❤️";
+},1000);
+
+/* MONEY */
+let total = Number(localStorage.getItem("money"))||0;
+
+function addMoney(){
+  total += Number(uang.value);
+  localStorage.setItem("money",total);
+  totalEl.innerText = "Rp "+total.toLocaleString();
+}
+
+let totalEl = document.getElementById("total");
+totalEl.innerText = "Rp "+total.toLocaleString();
+
+/* LETTER */
+function saveText(){
+  localStorage.setItem("txt",txt.value);
+  show.innerText = txt.value;
+}
+show.innerText = localStorage.getItem("txt")||"";
+</script>
+
+</body>
+</html>
